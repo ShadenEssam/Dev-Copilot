@@ -1,0 +1,25 @@
+# Environment variables
+.env
+
+# Local repositories (keep directory placeholder)
+data/repos/*
+!data/repos/.gitkeep
+
+# Vector database persistence
+chroma_db/
+
+# Python bytecode & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# Virtual environments & testing
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+

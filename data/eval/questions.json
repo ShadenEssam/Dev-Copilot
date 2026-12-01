@@ -1,0 +1,21 @@
+[
+  {
+    "id": "q1",
+    "repo": "dev-copilot",
+    "question": "Where are Python source files split into per-function and per-class chunks?",
+    "expected_file": "src/copilot/ingest/chunker.py"
+  },
+  {
+    "id": "q2",
+    "repo": "dev-copilot",
+    "question": "How are vector search and BM25 combined with Reciprocal Rank Fusion?",
+    "expected_file": "src/copilot/retrieval/hybrid.py"
+  },
+  {
+    "id": "q3",
+    "repo": "dev-copilot",
+    "question": "Where is the POST /ask FastAPI endpoint defined?",
+    "expected_file": "src/copilot/api/main.py"
+  }
+]
+
