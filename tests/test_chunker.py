@@ -11,6 +11,7 @@ from copilot.ingest.chunker import (
     chunk_markdown_source,
     chunk_python_source,
     chunk_repository,
+    load_and_chunk_all,
 )
 from copilot.ingest.loader import LoadedDocument, iter_repo_files, load_repository_files
 
@@ -97,3 +98,19 @@ def test_chunk_repository_aggregates_documents() -> None:
     assert len(chunks) == 2
     assert isinstance(chunks[0], CodeChunk)
     assert [c.path for c in chunks] == ["a.py", "README.md"]
+
+
+def test_load_and_chunk_all_sets_non_empty_repo(tmp_path: Path) -> None:
+    """Verify load_and_chunk_all tags every chunk with its repository folder name."""
+    repo_a = tmp_path / "alpha"
+    repo_b = tmp_path / "beta"
+    repo_a.mkdir()
+    repo_b.mkdir()
+    (repo_a / "mod.py").write_text("def foo() -> int:\n    return 1\n", encoding="utf-8")
+    (repo_b / "README.md").write_text("# Beta\n\nOverview\n", encoding="utf-8")
+    (tmp_path / ".gitkeep").write_text("", encoding="utf-8")
+
+    chunks = load_and_chunk_all(tmp_path)
+    assert len(chunks) == 2
+    assert all(isinstance(c.repo, str) and bool(c.repo.strip()) for c in chunks)
+    assert {c.repo for c in chunks} == {"alpha", "beta"}

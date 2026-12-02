@@ -8,6 +8,7 @@ from copilot.ingest.chunker import (
     chunk_markdown_source,
     chunk_python_source,
     chunk_repository,
+    load_and_chunk_all,
 )
 from copilot.ingest.loader import LoadedDocument, iter_repo_files, load_repository_files
 
@@ -19,6 +20,7 @@ __all__ = [
     "chunk_python_source",
     "chunk_repository",
     "iter_repo_files",
+    "load_and_chunk_all",
     "load_repository_files",
 ]
 

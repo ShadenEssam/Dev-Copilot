@@ -1,9 +1,11 @@
 """Code and documentation chunker splitting files per function/class with line metadata."""
 import ast
 import ast
-from dataclasses import dataclass
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from pathlib import Path
 
-from copilot.ingest.loader import LoadedDocument
+from copilot.ingest.loader import LoadedDocument, load_repository_files
 
 DEFAULT_WINDOW_LINES: int = 40
 
@@ -19,6 +21,7 @@ class CodeChunk:
     end_line: int
     content: str
     kind: str = "module"
+    repo: str = ""
 
     @property
     def text(self) -> str:
@@ -140,3 +143,37 @@ def chunk_document(doc: LoadedDocument) -> list[CodeChunk]:
 def chunk_repository(docs: list[LoadedDocument]) -> list[CodeChunk]:
     """Chunk a collection of LoadedDocument objects from a repository."""
     return [chunk for doc in docs for chunk in chunk_document(doc)]
+
+
+def _iter_repo_chunks(repos_dir: Path) -> Iterator[tuple[str, int, list[CodeChunk]]]:
+    """Yield `(repo_name, file_count, chunks)` for each repository folder in `repos_dir`."""
+    if not repos_dir.is_dir():
+        return
+    for repo_path in sorted(p for p in repos_dir.iterdir() if p.is_dir()):
+        docs = load_repository_files(repo_path)
+        repo_chunks = [replace(chunk, repo=repo_path.name) for chunk in chunk_repository(docs)]
+        yield repo_path.name, len(docs), repo_chunks
+
+
+def load_and_chunk_all(repos_dir: Path = Path("data/repos")) -> list[CodeChunk]:
+    """Load and chunk every repository folder under `repos_dir`, tagging each chunk with `repo`."""
+    all_chunks: list[CodeChunk] = []
+    for _, _, repo_chunks in _iter_repo_chunks(repos_dir):
+        all_chunks.extend(repo_chunks)
+    return all_chunks
+
+
+def _print_ingest_summary(repos_dir: Path = Path("data/repos")) -> None:
+    """Print per-repository file and chunk counts plus overall totals."""
+    total_files = 0
+    total_chunks = 0
+    for repo_name, file_count, repo_chunks in _iter_repo_chunks(repos_dir):
+        chunk_count = len(repo_chunks)
+        total_files += file_count
+        total_chunks += chunk_count
+        print(f"{repo_name}: {file_count} files, {chunk_count} chunks")
+    print(f"Total: {total_files} files, {total_chunks} chunks")
+
+
+if __name__ == "__main__":
+    _print_ingest_summary()
